@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Readiness Assessment | Innoveto</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0F1117;
+    --surface: #181B23;
+    --surface-hover: #1E222C;
+    --border: #2A2E3A;
+    --text: #E8E9ED;
+    --text-muted: #8B8F9E;
+    --accent: #6C63FF;
+    --accent-light: #8B84FF;
+    --accent-glow: rgba(108, 99, 255, 0.15);
+    --green: #34D399;
+    --yellow: #FBBF24;
+    --orange: #FB923C;
+    --red: #F87171;
+    --radius: 12px;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- HERO ---- */
+  .hero { padding: 80px 0 60px; text-align: center; }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent-glow);
+    color: var(--accent-light);
+    font-size: 13px; font-weight: 600;
+    padding: 6px 16px; border-radius: 100px;
+    margin-bottom: 24px; letter-spacing: 0.03em;
+  }
+  .hero h1 {
+    font-size: 42px; font-weight: 700;
+    line-height: 1.15; margin-bottom: 20px;
+    letter-spacing: -0.02em;
+  }
+  .hero h1 .highlight {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    font-size: 18px; color: var(--text-muted);
+    max-width: 560px; margin: 0 auto 32px;
+  }
+  .hero-meta {
+    display: flex; justify-content: center; gap: 32px;
+    color: var(--text-muted); font-size: 14px;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta svg { width: 16px; height: 16px; opacity: 0.6; }
+
+  /* ---- DIMENSIONS PREVIEW ---- */
+  .dimensions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 48px; }
+  .dim-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px; transition: border-color 0.2s;
+  }
+  .dim-card:hover { border-color: var(--accent); }
+  .dim-icon { font-size: 24px; margin-bottom: 8px; }
+  .dim-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .dim-card p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  /* ---- CTA BUTTON ---- */
+  .cta-wrap { text-align: center; margin-bottom: 64px; }
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #fff; font-size: 16px; font-weight: 600;
+    padding: 16px 40px; border: none; border-radius: 100px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 24px rgba(108, 99, 255, 0.3);
+    text-decoration: none;
+  }
+  .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 32px rgba(108, 99, 255, 0.4); }
+
+  /* ---- ASSESSMENT ---- */
+  .assessment { display: none; padding-bottom: 80px; }
+  .assessment.active { display: block; }
+
+  .progress-bar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg); padding: 16px 0 12px;
+  }
+  .progress-track {
+    height: 4px; background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 2px; transition: width 0.4s ease;
+  }
+  .progress-info {
+    display: flex; justify-content: space-between;
+    margin-top: 8px; font-size: 13px; color: var(--text-muted);
+  }
+  .progress-info .dim-label { color: var(--accent-light); font-weight: 500; }
+
+  .question-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px;
+    margin-bottom: 16px; display: none;
+  }
+  .question-card.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .question-card h3 { font-size: 18px; font-weight: 600; margin-bottom: 24px; line-height: 1.4; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 10px;
+    cursor: pointer; transition: all 0.15s; font-size: 15px;
+  }
+  .option:hover { border-color: var(--accent); background: var(--accent-glow); }
+  .option.selected { border-color: var(--accent); background: var(--accent-glow); }
+  .option-radio {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: border-color 0.15s;
+  }
+  .option.selected .option-radio { border-color: var(--accent); }
+  .option.selected .option-radio::after {
+    content: ''; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--accent);
+  }
+
+  /* Fun question styling */
+  .fun-badge {
+    display: inline-block; background: #FBBF2422; color: #FBBF24;
+    font-size: 11px; font-weight: 600; padding: 3px 10px;
+    border-radius: 100px; margin-bottom: 12px;
+  }
+
+  .nav-buttons { display: flex; justify-content: space-between; margin-top: 24px; }
+  .nav-btn {
+    padding: 12px 28px; border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.15s;
+  }
+  .nav-btn.back { background: var(--surface-hover); color: var(--text-muted); border: 1px solid var(--border); }
+  .nav-btn.back:hover { color: var(--text); border-color: var(--text-muted); }
+  .nav-btn.next { background: var(--accent); color: #fff; margin-left: auto; }
+  .nav-btn.next:hover { background: var(--accent-light); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* ---- RESULTS ---- */
+  .results { display: none; padding: 40px 0 80px; }
+  .results.active { display: block; }
+
+  .results-header { text-align: center; margin-bottom: 48px; }
+  .results-header h2 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .results-header p { color: var(--text-muted); font-size: 16px; }
+
+  .score-ring-wrap { text-align: center; margin-bottom: 40px; }
+  .score-ring { position: relative; display: inline-block; width: 180px; height: 180px; }
+  .score-ring svg { transform: rotate(-90deg); }
+  .score-ring .track { fill: none; stroke: var(--border); stroke-width: 8; }
+  .score-ring .fill-ring { fill: none; stroke-width: 8; stroke-linecap: round; transition: stroke-dashoffset 1.5s ease; }
+  .score-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); text-align: center;
+  }
+  .score-number { font-size: 48px; font-weight: 700; line-height: 1; }
+  .score-label { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+  .maturity-badge {
+    display: inline-block; padding: 8px 20px;
+    border-radius: 100px; font-weight: 600; font-size: 15px; margin-top: 16px;
+  }
+
+  .dim-results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 40px; }
+  .dim-result-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+  }
+  .dim-result-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+  .dim-bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .dim-bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+  .dim-score { font-size: 24px; font-weight: 700; }
+  .dim-score-label { font-size: 12px; color: var(--text-muted); }
+
+  /* Path difficulty gauge */
+  .path-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+  }
+  .path-section h3 { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+  .path-subtitle { color: var(--text-muted); font-size: 14px; margin-bottom: 20px; }
+  .path-gauge { display: flex; gap: 4px; margin-bottom: 16px; }
+  .path-gauge-seg {
+    flex: 1; height: 8px; border-radius: 4px;
+    background: var(--border); transition: background 0.6s ease;
+  }
+  .path-gauge-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .path-text { font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+  .path-text strong { color: var(--text); }
+
+  .ceo-indicator {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 24px; margin-bottom: 24px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .ceo-indicator .signal {
+    width: 56px; height: 56px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+  }
+  .ceo-indicator .signal-text h4 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .ceo-indicator .signal-text p { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+
+  .insights-section {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+  }
+  .insights-section h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+  .insight-item {
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+    font-size: 15px; line-height: 1.6; color: var(--text-muted);
+  }
+  .insight-item:last-child { border-bottom: none; }
+  .insight-item strong { color: var(--text); }
+
+  .org-context {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px; margin-bottom: 24px;
+  }
+  .org-context h3 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+  .org-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .org-tag {
+    background: var(--accent-glow); color: var(--accent-light);
+    padding: 6px 14px; border-radius: 100px; font-size: 13px; font-weight: 500;
+  }
+  .org-context-text { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+  .cta-section {
+    background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(108,99,255,0.05));
+    border: 1px solid var(--accent);
+    border-radius: var(--radius); padding: 32px; text-align: center;
+  }
+  .cta-section h3 { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .cta-section p { color: var(--text-muted); margin-bottom: 24px; font-size: 15px; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+  .jonas-card { display: flex; align-items: center; gap: 16px; justify-content: center; margin-bottom: 24px; }
+  .jonas-avatar {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: var(--accent); display: flex; align-items: center;
+    justify-content: center; font-size: 22px; font-weight: 700; color: #fff;
+  }
+  .jonas-info { text-align: left; }
+  .jonas-info .name { font-weight: 600; font-size: 16px; }
+  .jonas-info .role { font-size: 13px; color: var(--text-muted); }
+
+  .feedback-note {
+    text-align: center; padding: 20px; font-size: 13px;
+    color: var(--text-muted); margin-top: 16px;
+  }
+
+  .footer {
+    text-align: center; padding: 40px 0; border-top: 1px solid var(--border);
+    color: var(--text-muted); font-size: 13px;
+  }
+  .footer a { color: var(--accent-light); text-decoration: none; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 30px; }
+    .hero-meta { flex-direction: column; gap: 8px; align-items: center; }
+    .dimensions, .dim-results { grid-template-columns: 1fr; }
+    .question-card { padding: 24px 20px; }
+    .ceo-indicator { flex-direction: column; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING ===== -->
+<div id="landing">
+  <div class="container">
+    <div class="hero">
+      <span class="hero-badge">Free Assessment</span>
+      <h1>Where does your company<br>stand on <span class="highlight">AI readiness</span>?</h1>
+      <p>Answer 25 practical questions. Get a clear picture of your strengths, gaps, and how hard the path ahead will be. Takes about 7 minutes.</p>
+      <div class="hero-meta">
+        <span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          7 minutes
+        </span>
+        <span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          25 questions
+        </span>
+        <span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+          No email required
+        </span>
+      </div>
+    </div>
+
+    <div class="dimensions">
+      <div class="dim-card">
+        <div class="dim-icon">🎯</div>
+        <h3>Strategy & Vision</h3>
+        <p>Leadership buy-in, AI roadmap, business case clarity</p>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">⚙️</div>
+        <h3>Tools & Implementation</h3>
+        <p>Current tools, automation level, workflow integration</p>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">👥</div>
+        <h3>Team & Culture</h3>
+        <p>Skills, training, willingness to experiment</p>
+      </div>
+      <div class="dim-card">
+        <div class="dim-icon">🗄️</div>
+        <h3>Data & Infrastructure</h3>
+        <p>Data quality, system connectivity, decision-making</p>
+      </div>
+    </div>
+
+    <div class="cta-wrap">
+      <button class="cta-btn" onclick="startAssessment()">Start the Assessment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ASSESSMENT ===== -->
+<div id="assessment" class="assessment">
+  <div class="container">
+    <div class="progress-bar">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-info">
+        <span class="dim-label" id="dimLabel">Strategy & Vision</span>
+        <span id="questionCount">1 of 25</span>
+      </div>
+    </div>
+    <div id="questionContainer"></div>
+    <div class="nav-buttons">
+      <button class="nav-btn back" id="backBtn" onclick="prevQuestion()" style="visibility:hidden">Back</button>
+      <button class="nav-btn next" id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULTS ===== -->
+<div id="results" class="results">
+  <div class="container">
+    <div class="results-header">
+      <h2>Your AI Readiness Results</h2>
+      <p>Here's where your company stands today, and what it'll take to move forward.</p>
+    </div>
+
+    <div class="score-ring-wrap">
+      <div class="score-ring">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle class="track" cx="90" cy="90" r="78"/>
+          <circle class="fill-ring" id="scoreRing" cx="90" cy="90" r="78"
+            stroke-dasharray="490" stroke-dashoffset="490"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-number" id="totalScore">0</div>
+          <div class="score-label">out of 100</div>
+        </div>
+      </div>
+      <div><span class="maturity-badge" id="maturityBadge"></span></div>
+    </div>
+
+    <div class="dim-results" id="dimResults"></div>
+
+    <div id="ceoIndicator" class="ceo-indicator"></div>
+
+    <div id="orgContext" class="org-context"></div>
+
+    <div id="pathSection" class="path-section"></div>
+
+    <div class="insights-section" id="insightsSection">
+      <h3>What this means for you</h3>
+      <div id="insightsContent"></div>
+    </div>
+
+    <div class="cta-section">
+      <div class="jonas-card">
+        <div class="jonas-avatar">JB</div>
+        <div class="jonas-info">
+          <div class="name">Jonas Bartsch</div>
+          <div class="role">AI Workflow Specialist, Innoveto</div>
+        </div>
+      </div>
+      <h3>Want a tailored walkthrough?</h3>
+      <p>In a free 30-minute call, I'll go through your results, explain what the patterns mean for your specific situation, and give you a concrete next step you can act on this week.</p>
+      <a class="cta-btn" href="https://calendar.notion.so/meet/jonasbrtsch/4p2yz4owh" target="_blank">Book a Free Walkthrough</a>
+      <div class="feedback-note">
+        Know someone who'd find this useful? Share the link. I'd also love to hear your feedback on the assessment itself.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="container">
+      Built by <a href="https://www.linkedin.com/in/jonasbartsch/" target="_blank">Jonas Bartsch</a> at <a href="#">Innoveto</a>. Zurich, Switzerland.
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  // ===== STRATEGY & VISION (5) =====
+  { dim: 'Strategy & Vision', icon: '🎯', cat: 'strategy',
+    q: 'Does your company have a clear reason for exploring AI beyond "everyone else is doing it"?',
+    opts: ['No, it\'s mostly FOMO or curiosity', 'We have a vague sense it could help', 'We\'ve identified specific pain points AI could address', 'We have documented business cases with expected ROI'] },
+  { dim: 'Strategy & Vision', icon: '🎯', cat: 'strategy',
+    q: 'Who is driving the AI conversation in your organization?',
+    opts: ['Nobody specifically, it comes up occasionally', 'One enthusiast is pushing it, but lacks authority', 'A senior leader is actively championing it', 'Leadership team has aligned on AI as a strategic priority'] },
+  { dim: 'Strategy & Vision', icon: '🎯', cat: 'strategy',
+    q: 'Do you have a budget allocated specifically for AI initiatives?',
+    opts: ['No budget set aside', 'We could free up some money if something promising came up', 'There\'s a small experimental budget', 'We have a dedicated AI/innovation budget with clear allocation'] },
+  { dim: 'Strategy & Vision', icon: '🎯', cat: 'strategy',
+    q: 'How clear is your team on which processes AI should improve first?',
+    opts: ['We have no idea where to start', 'We have some guesses but haven\'t validated them', 'We\'ve mapped key processes and identified candidates', 'We\'ve prioritized and have a sequenced roadmap'] },
+  { dim: 'Strategy & Vision', icon: '🎯', cat: 'strategy', fun: true,
+    q: 'Does your CEO/founder personally use AI tools like ChatGPT in their daily work?',
+    funNote: 'Research shows this is the single strongest predictor of successful AI adoption at a company.',
+    opts: ['No, and they\'re skeptical', 'They\'ve tried it once or twice', 'They use it occasionally for specific tasks', 'Yes, it\'s part of their daily workflow'] },
+
+  // ===== TOOLS & IMPLEMENTATION (5) =====
+  { dim: 'Tools & Implementation', icon: '⚙️', cat: 'tools',
+    q: 'What type of organization are you?',
+    opts: ['Service business (consulting, agency, professional services)', 'Product company (software, manufacturing, retail)', 'Hybrid (services + own products)', 'Non-profit, government, or education'],
+    meta: true },
+  { dim: 'Tools & Implementation', icon: '⚙️', cat: 'tools',
+    q: 'Which tools does your company rely on most for daily operations?',
+    opts: ['Mostly email, spreadsheets, and basic office tools', 'Some SaaS tools (CRM, project management) but not well-connected', 'A solid stack of integrated SaaS tools (Slack, CRM, ERP, etc.)', 'Custom-built systems or enterprise platforms tailored to our workflow'],
+    meta: true },
+  { dim: 'Tools & Implementation', icon: '⚙️', cat: 'tools',
+    q: 'How many people actively use AI tools (ChatGPT, Copilot, Claude, etc.) in daily work?',
+    opts: ['Almost nobody', 'A few individuals on their own initiative', 'Several teams use them regularly', 'It\'s embedded across most workflows'] },
+  { dim: 'Tools & Implementation', icon: '⚙️', cat: 'tools',
+    q: 'Have you tried integrating AI into an existing workflow (not just one-off ChatGPT usage)?',
+    opts: ['No, just individual tool use', 'We\'ve attempted one integration with mixed results', 'We have 1-2 working AI-powered workflows', 'AI is integrated into multiple operational workflows'] },
+  { dim: 'Tools & Implementation', icon: '⚙️', cat: 'tools',
+    q: 'What happens when an AI tool gives wrong or unreliable output?',
+    opts: ['We wouldn\'t know, nobody checks', 'Individual users notice and stop trusting the tool', 'We have informal quality checks', 'We have review processes and feedback loops to improve accuracy'] },
+
+  // ===== TEAM & CULTURE (5) =====
+  { dim: 'Team & Culture', icon: '👥', cat: 'team',
+    q: 'If you asked your team to use a new AI tool tomorrow, how would most people react?',
+    opts: ['Resistance or anxiety', 'Cautious but open if shown the value', 'Most would try it willingly', 'Many would be excited and already asking for this'] },
+  { dim: 'Team & Culture', icon: '👥', cat: 'team',
+    q: 'Has your company invested in any AI-related training or upskilling?',
+    opts: ['Nothing at all', 'Some people have self-taught on their own time', 'We\'ve done a workshop or training session', 'We have an ongoing learning program for AI skills'] },
+  { dim: 'Team & Culture', icon: '👥', cat: 'team',
+    q: 'Do team members share AI tips, prompts, or workflows with each other?',
+    opts: ['Not at all', 'Occasionally, in informal conversations', 'There\'s some active sharing in team channels', 'We have a knowledge base or regular sessions for sharing what works'] },
+  { dim: 'Team & Culture', icon: '👥', cat: 'team',
+    q: 'How comfortable is your team with the idea that AI might change their role?',
+    opts: ['Very uncomfortable, there\'s fear about job security', 'Mixed feelings, some worry, some see opportunity', 'Generally positive, most see it as a tool to enhance their work', 'The team actively looks for ways AI can take over tedious parts of their job'] },
+  { dim: 'Team & Culture', icon: '👥', cat: 'team',
+    q: 'Does anyone on your team have experience building or configuring AI workflows?',
+    opts: ['Nobody', 'One person has dabbled a bit', 'A few people can set up basic automations', 'We have in-house capability to build and maintain AI workflows'] },
+
+  // ===== DATA & INFRASTRUCTURE (5) =====
+  { dim: 'Data & Infrastructure', icon: '🗄️', cat: 'data',
+    q: 'How does your company\'s important data (customer info, financials, operations) look today?',
+    opts: ['Scattered across spreadsheets, emails, and individual drives', 'Mostly in systems but hard to extract or connect', 'In structured systems with some ability to query/export', 'Centralized, well-organized, and accessible via APIs or dashboards'] },
+  { dim: 'Data & Infrastructure', icon: '🗄️', cat: 'data',
+    q: 'Can your existing systems talk to each other (CRM, ERP, email, project tools)?',
+    opts: ['Everything is siloed', 'A few tools are connected, most aren\'t', 'We have some integrations and use tools like Zapier/Make', 'Our core systems are well-integrated with data flowing between them'] },
+  { dim: 'Data & Infrastructure', icon: '🗄️', cat: 'data',
+    q: 'How are IT and tool decisions typically made in your organization?',
+    opts: ['Ad-hoc, whoever needs something just buys it', 'There\'s a loose approval process but no clear criteria', 'Decisions go through a defined process with evaluation criteria', 'We have an IT governance structure with regular review cycles'],
+    meta: true },
+  { dim: 'Data & Infrastructure', icon: '🗄️', cat: 'data',
+    q: 'Do you have clear policies around data privacy and security when using AI tools?',
+    opts: ['No policies in place', 'We\'ve discussed it but nothing formal', 'We have basic guidelines people are expected to follow', 'We have formal policies covering data handling, approved tools, and compliance'] },
+  { dim: 'Data & Infrastructure', icon: '🗄️', cat: 'data',
+    q: 'If you wanted to feed company data into an AI tool for analysis today, how hard would that be?',
+    opts: ['Basically impossible without a major project', 'It would take significant manual work to prepare the data', 'Some data could be ready within a day or two', 'We could do it today for most key datasets'] },
+
+  // ===== BONUS: IMPLEMENTATION CONTEXT (5) =====
+  { dim: 'Your Situation', icon: '🧭', cat: 'context',
+    q: 'How big is your company?',
+    opts: ['Solo / 1-5 people', '6-25 people', '26-100 people', '100+ people'],
+    meta: true },
+  { dim: 'Your Situation', icon: '🧭', cat: 'context',
+    q: 'What\'s your biggest frustration with AI right now?',
+    opts: ['Don\'t know where to start', 'Started but results are disappointing', 'It works in pockets but doesn\'t scale', 'We\'re doing well but want to go further'],
+    meta: true },
+  { dim: 'Your Situation', icon: '🧭', cat: 'context',
+    q: 'How does your company typically handle failed experiments or new initiatives that don\'t pan out?',
+    opts: ['Failures are avoided, people get blamed', 'It\'s tolerated but not encouraged', 'We accept that some things won\'t work, lessons get shared', 'We actively run experiments expecting some to fail, and learn fast'] },
+  { dim: 'Your Situation', icon: '🧭', cat: 'context',
+    q: 'Are your most repetitive, time-consuming processes documented well enough to automate?',
+    opts: ['Most processes live in people\'s heads', 'Some are documented but inconsistently', 'Key processes are documented with clear steps', 'We have detailed process maps ready for automation'] },
+  { dim: 'Your Situation', icon: '🧭', cat: 'context',
+    q: 'What would success look like for you in 6 months?',
+    opts: ['Understanding if AI is even relevant for us', 'Having 1-2 working AI workflows that save real time', 'AI integrated across key business processes', 'Being recognized as an AI-forward company in our space'],
+    meta: true },
+];
+
+const dimNames = ['Strategy & Vision', 'Tools & Implementation', 'Team & Culture', 'Data & Infrastructure', 'Your Situation'];
+const dimColors = ['#6C63FF', '#34D399', '#FBBF24', '#FB923C', '#8B84FF'];
+const totalQ = questions.length;
+
+let currentQ = 0;
+let answers = new Array(totalQ).fill(-1);
+
+function startAssessment() {
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('assessment').classList.add('active');
+  renderQuestions();
+  showQuestion(0);
+  window.scrollTo(0, 0);
+}
+
+function renderQuestions() {
+  const container = document.getElementById('questionContainer');
+  container.innerHTML = '';
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card' + (i === 0 ? ' active' : '');
+    card.id = 'q' + i;
+    const funBadge = q.fun ? '<span class="fun-badge">Key Predictor</span>' : '';
+    const funNote = q.funNote ? `<p style="font-size:13px;color:var(--text-muted);margin:-12px 0 20px;font-style:italic;">${q.funNote}</p>` : '';
+    card.innerHTML = `
+      ${funBadge}
+      <h3>${q.icon} ${q.q}</h3>
+      ${funNote}
+      <div class="options">
+        ${q.opts.map((opt, j) => `
+          <div class="option" onclick="selectOption(${i}, ${j})" id="opt-${i}-${j}">
+            <div class="option-radio"></div>
+            <span>${opt}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectOption(qi, oi) {
+  answers[qi] = oi;
+  for (let j = 0; j < 4; j++) {
+    document.getElementById(`opt-${qi}-${j}`).classList.toggle('selected', j === oi);
+  }
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function showQuestion(idx) {
+  currentQ = idx;
+  document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('q' + idx).classList.add('active');
+
+  const pct = (idx / totalQ) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('questionCount').textContent = `${idx + 1} of ${totalQ}`;
+  document.getElementById('dimLabel').textContent = questions[idx].dim;
+  document.getElementById('backBtn').style.visibility = idx === 0 ? 'hidden' : 'visible';
+  document.getElementById('nextBtn').disabled = answers[idx] === -1;
+  document.getElementById('nextBtn').textContent = idx === totalQ - 1 ? 'See Results' : 'Next';
+}
+
+function nextQuestion() {
+  if (answers[currentQ] === -1) return;
+  if (currentQ === totalQ - 1) { showResults(); }
+  else { showQuestion(currentQ + 1); }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) showQuestion(currentQ - 1);
+}
+
+function showResults() {
+  document.getElementById('assessment').classList.remove('active');
+  document.getElementById('results').classList.add('active');
+  window.scrollTo(0, 0);
+
+  // Compute scores per dimension (first 4 dims = scored, 5th = context)
+  const scored = [0,1,2,3]; // first 4 dimensions
+  const dimScores = scored.map(di => {
+    let sum = 0; let count = 0;
+    for (let j = di * 5; j < di * 5 + 5; j++) {
+      if (!questions[j].meta) { sum += answers[j]; count++; }
+      else { sum += answers[j]; count++; } // meta questions still count for scoring
+    }
+    return Math.round((sum / (count * 3)) * 100);
+  });
+  const total = Math.round(dimScores.reduce((a, b) => a + b, 0) / 4);
+
+  // Animate score ring
+  const ring = document.getElementById('scoreRing');
+  const circumference = 2 * Math.PI * 78;
+  ring.setAttribute('stroke-dasharray', circumference);
+  const offset = circumference - (total / 100) * circumference;
+  const ringColor = total < 26 ? '#F87171' : total < 51 ? '#FB923C' : total < 76 ? '#FBBF24' : '#34D399';
+  ring.style.stroke = ringColor;
+  setTimeout(() => { ring.style.strokeDashoffset = offset; }, 100);
+
+  let displayed = 0;
+  const scoreEl = document.getElementById('totalScore');
+  const interval = setInterval(() => {
+    displayed++;
+    scoreEl.textContent = displayed;
+    if (displayed >= total) clearInterval(interval);
+  }, 18);
+
+  // Maturity badge
+  const badge = document.getElementById('maturityBadge');
+  let level, levelColor;
+  if (total < 26) { level = 'Explorer'; levelColor = '#F87171'; }
+  else if (total < 51) { level = 'Experimenter'; levelColor = '#FB923C'; }
+  else if (total < 76) { level = 'Adopter'; levelColor = '#FBBF24'; }
+  else { level = 'Transformer'; levelColor = '#34D399'; }
+  badge.textContent = level;
+  badge.style.background = levelColor + '22';
+  badge.style.color = levelColor;
+
+  // Dimension results (only first 4)
+  const displayDims = ['Strategy & Vision', 'Tools & Implementation', 'Team & Culture', 'Data & Infrastructure'];
+  const dimIcons = ['🎯','⚙️','👥','🗄️'];
+  document.getElementById('dimResults').innerHTML = displayDims.map((name, i) => `
+    <div class="dim-result-card">
+      <h4>${dimIcons[i]} ${name}</h4>
+      <div class="dim-bar-track">
+        <div class="dim-bar-fill" style="width: 0%; background: ${dimColors[i]}" id="dimBar${i}"></div>
+      </div>
+      <span class="dim-score">${dimScores[i]}</span>
+      <span class="dim-score-label"> / 100</span>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    displayDims.forEach((_, i) => {
+      document.getElementById('dimBar' + i).style.width = dimScores[i] + '%';
+    });
+  }, 200);
+
+  // CEO indicator (question index 4)
+  const ceoScore = answers[4];
+  const ceoEl = document.getElementById('ceoIndicator');
+  const ceoLevels = [
+    { emoji: '🔴', bg: '#F8717122', title: 'Leadership AI gap detected', text: 'Research shows that CEO personal AI usage is the single strongest predictor of successful company-wide AI adoption. When leadership is skeptical, even well-funded initiatives tend to stall. This is worth addressing first.' },
+    { emoji: '🟡', bg: '#FBBF2422', title: 'Leadership is warming up', text: 'Your CEO has dipped a toe in. That\'s more than most. The next step is turning occasional curiosity into a regular habit. Leaders who use AI daily develop intuition about what it can and can\'t do, which directly improves decision-making around AI investments.' },
+    { emoji: '🟢', bg: '#34D39922', title: 'Leadership is engaged', text: 'Your CEO uses AI occasionally. That\'s a solid foundation. The companies that pull ahead are the ones where leadership goes from "I\'ve used it" to "I use it every day and here\'s what I learned." Consider sharing wins and workflows across the team.' },
+    { emoji: '💚', bg: '#34D39922', title: 'Strong leadership signal', text: 'This is the #1 predictor of AI adoption success. When the CEO uses AI daily, it signals priority, builds organizational intuition, and creates a culture where experimentation is safe. You have an advantage most companies don\'t.' },
+  ];
+  const cl = ceoLevels[ceoScore];
+  ceoEl.innerHTML = `
+    <div class="signal" style="background:${cl.bg}">${cl.emoji}</div>
+    <div class="signal-text">
+      <h4>${cl.title}</h4>
+      <p>${cl.text}</p>
+    </div>
+  `;
+
+  // Org context (pull from meta questions)
+  const orgType = questions[5].opts[answers[5]];
+  const toolStack = questions[6].opts[answers[6]];
+  const companySize = questions[20].opts[answers[20]];
+  const frustration = questions[21].opts[answers[21]];
+  const itDecision = questions[17].opts[answers[17]];
+  const goal = questions[24].opts[answers[24]];
+
+  document.getElementById('orgContext').innerHTML = `
+    <h3>🧭 Your Context</h3>
+    <div class="org-tags">
+      <span class="org-tag">${companySize}</span>
+      <span class="org-tag">${orgType}</span>
+    </div>
+    <div class="org-context-text">
+      <p style="margin-bottom:8px"><strong>Current stack:</strong> ${toolStack}</p>
+      <p style="margin-bottom:8px"><strong>IT decisions:</strong> ${itDecision}</p>
+      <p style="margin-bottom:8px"><strong>Biggest frustration:</strong> ${frustration}</p>
+      <p><strong>6-month goal:</strong> ${goal}</p>
+    </div>
+  `;
+
+  // Path difficulty
+  generatePathDifficulty(dimScores, total);
+
+  // Insights
+  generateInsights(dimScores, total);
+}
+
+function generatePathDifficulty(dimScores, total) {
+  const el = document.getElementById('pathSection');
+  const weakest = Math.min(...dimScores);
+  const gap = Math.max(...dimScores) - weakest;
+
+  // Factors that make implementation harder
+  let difficulty = 0;
+  if (answers[4] <= 1) difficulty += 2;  // CEO doesn't use AI
+  if (answers[17] <= 1) difficulty += 1; // ad-hoc IT decisions
+  if (answers[22] <= 1) difficulty += 1; // failures punished
+  if (answers[23] <= 1) difficulty += 1; // processes not documented
+  if (weakest < 25) difficulty += 1;     // one dimension very weak
+  if (gap > 40) difficulty += 1;         // big imbalance
+
+  const maxDiff = 7;
+  const diffPct = Math.min(difficulty / maxDiff, 1);
+  const segments = 10;
+  const filledSegs = Math.round(diffPct * segments);
+
+  let pathLevel, pathColor, pathText;
+  if (difficulty <= 2) {
+    pathLevel = 'Clear path'; pathColor = '#34D399';
+    pathText = 'Your organization has the foundations in place. Implementation will be relatively smooth. The main work is <strong>choosing the right starting points</strong> and executing with discipline. You can likely see meaningful results within weeks, not months.';
+  } else if (difficulty <= 4) {
+    pathLevel = 'Moderate path'; pathColor = '#FBBF24';
+    pathText = 'There are a few structural things to address before AI adoption can really stick. This is normal. Most companies are here. Focus on <strong>closing the gap in your weakest dimension</strong> first, and build momentum from small wins rather than big-bang rollouts.';
+  } else {
+    pathLevel = 'Steep path'; pathColor = '#FB923C';
+    pathText = 'There\'s meaningful groundwork to do before AI tools will deliver lasting value. That\'s not a reason to wait. It\'s a reason to <strong>start with the foundations</strong>: get leadership engaged, document key processes, and pick one workflow for a focused experiment. The path is longer, but every step compounds.';
+  }
+
+  el.innerHTML = `
+    <h3>Implementation Path</h3>
+    <p class="path-subtitle">How hard will it be to go from where you are to where you want to be?</p>
+    <div class="path-gauge">
+      ${Array.from({length: segments}, (_, i) => `
+        <div class="path-gauge-seg" style="background: ${i < filledSegs ? pathColor : 'var(--border)'}"></div>
+      `).join('')}
+    </div>
+    <div class="path-gauge-labels">
+      <span>Clear sailing</span>
+      <span style="color:${pathColor};font-weight:600">${pathLevel}</span>
+      <span>Major effort</span>
+    </div>
+    <div class="path-text">${pathText}</div>
+  `;
+}
+
+function generateInsights(dimScores, total) {
+  const el = document.getElementById('insightsContent');
+  const weakest = dimScores.indexOf(Math.min(...dimScores));
+  const strongest = dimScores.indexOf(Math.max(...dimScores));
+
+  const weakInsights = [
+    'Your <strong>AI strategy</strong> needs the most attention. Without clear direction from leadership and a concrete business case, AI efforts tend to be scattered and hard to sustain. Start by identifying one high-impact process where AI could save measurable time or money.',
+    'Your <strong>tools and implementation</strong> are lagging behind. You may have the vision, but translating it into working workflows is where things stall. Focus on one end-to-end workflow you can automate rather than experimenting with tools in isolation.',
+    'Your <strong>team and culture</strong> is the bottleneck. Even the best AI tools fail if the team isn\'t ready or willing. Invest in hands-on training (not theory) and create space for people to experiment without fear of getting it wrong.',
+    'Your <strong>data and infrastructure</strong> needs work before AI can deliver. AI is only as good as the data it can access. Before investing in AI tools, spend time cleaning, connecting, and documenting your core data sources.'
+  ];
+
+  const strongInsights = [
+    'Your <strong>strategic clarity</strong> is a real asset. You know why you\'re pursuing AI. The challenge now is turning that clarity into execution.',
+    'Your <strong>implementation maturity</strong> is strong. You\'re not just talking about AI, you\'re using it. Build on this by standardizing what works and scaling to adjacent workflows.',
+    'Your <strong>team culture</strong> is your biggest advantage. A willing, capable team is the hardest thing to build. Use this momentum to push further.',
+    'Your <strong>data foundation</strong> is solid. This gives you options that many companies don\'t have. You can move faster because the infrastructure supports it.'
+  ];
+
+  const gapNote = Math.max(...dimScores) - Math.min(...dimScores) > 30
+    ? `<div class="insight-item">There's a <strong>${Math.max(...dimScores) - Math.min(...dimScores)}-point gap</strong> between your strongest and weakest dimension. This imbalance is common and worth addressing. It usually means one area is holding back progress in the others.</div>`
+    : '';
+
+  el.innerHTML = `
+    <div class="insight-item">${weakInsights[weakest]}</div>
+    <div class="insight-item">${strongInsights[strongest]}</div>
+    ${gapNote}
+  `;
+}
+</script>
+</body>
+</html>
